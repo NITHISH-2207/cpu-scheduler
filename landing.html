@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CPU Scheduling Algorithms Simulator</title>
+  <link rel="stylesheet" href="landing.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="landing-container">
+    <!-- Animated Background -->
+    <div class="bg-animation">
+      <div class="floating-shapes">
+        <div class="shape shape-1"></div>
+        <div class="shape shape-2"></div>
+        <div class="shape shape-3"></div>
+        <div class="shape shape-4"></div>
+        <div class="shape shape-5"></div>
+      </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="content-wrapper">
+      <div class="hero-content">
+        <!-- Title -->
+        <div class="title-section">
+          <h1 class="main-title">
+            CPU Scheduling <span class="gradient-text">Algorithms Simulator</span>
+          </h1>
+        </div>
+
+        <!-- Description -->
+        <p class="description">
+          Interactive OS Scheduling Visualizer. Understand complex OS concepts through dynamic Gantt charts and real-time metrics.
+        </p>
+
+        <!-- CTA Button -->
+        <button class="cta-button" onclick="enterDashboard()">
+          Explore →
+        </button>
+      </div>
+
+      <!-- Developer Card -->
+      <div class="developer-card">
+        <div class="developer-header">
+          <div class="developer-info">
+            <h3>NITHISH S</h3>
+            <p>24ITR091</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function enterDashboard() {
+      // Set flag to indicate user came from landing page
+      sessionStorage.setItem('cameFromLanding', 'true');
+      window.location.href = 'index.html';
+    }
+
+    // Add some interactive animations
+    document.addEventListener('DOMContentLoaded', () => {
+      // Animate shapes on load
+      const shapes = document.querySelectorAll('.shape');
+      shapes.forEach((shape, index) => {
+        shape.style.animationDelay = `${index * 0.5}s`;
+      });
+
+      // Hover effect for CTA button
+      const ctaButton = document.querySelector('.cta-button');
+      ctaButton.addEventListener('mouseenter', () => {
+        ctaButton.style.transform = 'translateY(-2px) scale(1.02)';
+      });
+      
+      ctaButton.addEventListener('mouseleave', () => {
+        ctaButton.style.transform = 'translateY(0) scale(1)';
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CPU Scheduling Algorithms Visualizer</title>
+  
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════════ SIDEBAR ═══ -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="logo">
+        <div class="logo-icon">⚙️</div>
+        <div>
+          <div class="logo-text">CPU Scheduler</div>
+          <div class="logo-sub">Algorithms Visualizer</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="student-info">
+      <p>Developed by <span>NITHISH S</span></p>
+      <p><span>24ITR091</span></p>
+    </div>
+
+    <nav>
+      <div class="nav-section-label">Navigation</div>
+      <div class="nav-item active" data-section="dashboardSection">
+        <span class="nav-icon">🏠</span> Dashboard
+      </div>
+      <div class="nav-item" data-section="algorithmSection">
+        <span class="nav-icon">⚡</span> Algorithm
+      </div>
+      <div class="nav-item" data-section="processSection">
+        <span class="nav-icon">📋</span> Processes
+      </div>
+
+      <div class="nav-section-label" style="margin-top:12px;">Results</div>
+      <div class="nav-item" data-section="resultsSection">
+        <span class="nav-icon">📊</span> Output Table
+      </div>
+      <div class="nav-item" data-section="chartsSection">
+        <span class="nav-icon">📈</span> Charts
+      </div>
+    </nav>
+
+    <div class="sidebar-footer">
+      <button class="btn btn-ghost" id="themeToggle" style="width:100%; justify-content:center;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        Light Mode
+      </button>
+    </div>
+  </aside>
+
+  <!-- ═══════════════════════════════════════ MAIN CONTENT ═══ -->
+  <main class="main-content">
+
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="menu-toggle" id="menuToggle">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+        <div>
+          <div class="page-title">CPU Scheduling Algorithms Visualizer</div>
+          <div class="breadcrumb">Interactive OS Scheduler Simulator</div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <button class="btn btn-ghost" id="homeBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+            <polyline points="9 22 9 12 15 12 15 22"></polyline>
+          </svg>
+          Home
+        </button>
+        <button class="btn btn-danger" id="exitBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+            <polyline points="16 17 21 12 16 7"></polyline>
+            <line x1="21" y1="12" x2="9" y2="12"></line>
+          </svg>
+          Exit
+        </button>
+      </div>
+    </header>
+
+    <div class="content-area">
+
+      <!-- ── DASHBOARD HERO ── -->
+      <section class="section active-section" id="dashboardSection">
+        <div class="hero">
+          <div class="hero-content">
+            <div class="hero-badge">
+              <span>●</span> Operating System Simulator
+            </div>
+            <h1>CPU Scheduling Algorithms Visualizer</h1>
+            <p>Explore and compare 7 CPU scheduling algorithms with real-time Gantt charts, performance metrics, and interactive visualizations.</p>
+            <div class="hero-meta">
+              <div class="meta-item">
+                <div class="meta-dot"></div>
+                <span>7 Algorithms</span>
+              </div>
+              <div class="meta-item">
+                <div class="meta-dot" style="background: #f72585; box-shadow: 0 0 6px #f72585;"></div>
+                <span>Live Gantt Charts</span>
+              </div>
+              <div class="meta-item">
+                <div class="meta-dot" style="background: #3a86ff; box-shadow: 0 0 6px #3a86ff;"></div>
+                <span>Performance Metrics</span>
+              </div>
+              <div class="meta-item">
+                <div class="meta-dot" style="background: #fb8500; box-shadow: 0 0 6px #fb8500;"></div>
+                <span>Developed by
+                   NITHISH S · 24ITR091</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── ALGORITHM DASHBOARD ── -->
+      <section class="section" id="algorithmSection">
+        <div class="algorithm-dashboard">
+          <div class="dashboard-header">
+            <h2>Algorithms Dashboard</h2>
+            <p>Choose a CPU scheduling algorithm to simulate and visualize</p>
+          </div>
+          
+          <div class="algorithm-grid">
+            <!-- FCFS Card -->
+            <div class="algorithm-card" data-algorithm="fcfs">
+              <div class="card-icon-container">
+                <div class="card-icon">📋</div>
+              </div>
+              <div class="card-content">
+                <h3>First Come First Served</h3>
+                <p>Processes are executed in arrival order. Simple but can cause convoy effect.</p>
+                <div class="card-badge non-preemptive">Non-Preemptive</div>
+                <button class="simulate-btn">Simulate Algorithm →</button>
+              </div>
+            </div>
+
+            <!-- SJF Card -->
+            <div class="algorithm-card" data-algorithm="sjf">
+              <div class="card-icon-container">
+                <div class="card-icon">⚡</div>
+              </div>
+              <div class="card-content">
+                <h3>Shortest Job First</h3>
+                <p>Selects the process with the smallest burst time. Optimal average waiting time.</p>
+                <div class="card-badge non-preemptive">Non-Preemptive</div>
+                <button class="simulate-btn">Simulate Algorithm →</button>
+              </div>
+            </div>
+
+            <!-- Priority Card -->
+            <div class="algorithm-card" data-algorithm="nonPreemptivePriority">
+              <div class="card-icon-container">
+                <div class="card-icon">🎯</div>
+              </div>
+              <div class="card-content">
+                <h3>Priority Scheduling</h3>
+                <p>Executes based on priority (lower number = higher priority). No preemption.</p>
+                <div class="card-badge non-preemptive">Non-Preemptive</div>
+                <button class="simulate-btn">Simulate Algorithm →</button>
+              </div>
+            </div>
+
+            <!-- Round Robin Card -->
+            <div class="algorithm-card" data-algorithm="roundRobin">
+              <div class="card-icon-container">
+                <div class="card-icon">🔄</div>
+              </div>
+              <div class="card-content">
+                <h3>Round Robin</h3>
+                <p>Each process gets a fixed time quantum cyclically. Fair and prevents starvation.</p>
+                <div class="card-badge preemptive">Preemptive</div>
+                <button class="simulate-btn">Simulate Algorithm →</button>
+              </div>
+            </div>
+
+            <!-- SRTF Card -->
+            <div class="algorithm-card" data-algorithm="srtf">
+              <div class="card-icon-container">
+                <div class="card-icon">⚡</div>
+              </div>
+              <div class="card-content">
+                <h3>Shortest Remaining Time First</h3>
+                <p>Preemptive version of SJF. Always runs the process closest to completion.</p>
+                <div class="card-badge preemptive">Preemptive</div>
+                <button class="simulate-btn">Simulate Algorithm →</button>
+              </div>
+            </div>
+
+            <!-- Preemptive Priority Card -->
+            <div class="algorithm-card" data-algorithm="preemptivePriority">
+              <div class="card-icon-container">
+                <div class="card-icon">🎯</div>
+              </div>
+              <div class="card-content">
+                <h3>Preemptive Priority</h3>
+                <p>Higher-priority arriving processes preempt the current process immediately.</p>
+                <div class="card-badge preemptive">Preemptive</div>
+                <button class="simulate-btn">Simulate Algorithm →</button>
+              </div>
+            </div>
+
+            <!-- Priority with Round Robin Card -->
+            <div class="algorithm-card" data-algorithm="priorityRR">
+              <div class="card-icon-container">
+                <div class="card-icon">🔄</div>
+              </div>
+              <div class="card-content">
+                <h3>Priority with Round Robin</h3>
+                <p>Combines priority scheduling with round robin for processes at the same priority level.</p>
+                <div class="card-badge preemptive">Preemptive</div>
+                <button class="simulate-btn">Simulate Algorithm →</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Hidden Algorithm Details (for backward compatibility) -->
+        <div style="display: none;">
+          <select id="algorithmSelect">
+            <option value="fcfs">First Come First Serve (FCFS)</option>
+            <option value="sjf">Shortest Job First (SJF)</option>
+            <option value="nonPreemptivePriority">Non-Preemptive Priority</option>
+            <option value="roundRobin">Round Robin (RR)</option>
+            <option value="srtf">Shortest Remaining Time First (SRTF)</option>
+            <option value="preemptivePriority">Preemptive Priority</option>
+            <option value="priorityRR">Priority with Round Robin</option>
+          </select>
+          <div class="quantum-row" id="quantumRow">
+            <label for="quantum">⏱ Time Quantum</label>
+            <input type="number" id="quantum" value="2" min="1" max="100" placeholder="e.g. 2" />
+            <span style="font-size:11px; color:var(--text-muted); font-family:var(--font-mono);">time units</span>
+          </div>
+          <div class="algo-info-box">
+            <div id="algoBadge" class="algo-badge non-preemptive">Non-Preemptive</div>
+            <p id="algoDesc">Processes are executed in arrival order. Simple but can cause convoy effect.</p>
+          </div>
+        </div>
+      </section>
+
+    </div><!-- /content-area -->
+  </main>
+
+  <!-- Toast Container -->
+  <div id="toastContainer"></div>
+
+  <!-- Scripts -->
+  <script src="algorithms.js"></script>
+  <script src="charts.js"></script>
+  <script src="script.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CPU Scheduling Simulator - Upload & Process</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    .upload-header {
+      text-align: center;
+      padding: 40px 20px;
+      background: linear-gradient(135deg, rgba(0, 245, 212, 0.08) 0%, rgba(247, 37, 133, 0.06) 100%);
+      border-radius: 16px;
+      margin-bottom: 30px;
+    }
+    
+    .upload-header h1 {
+      font-size: 2.5rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      background: linear-gradient(135deg, var(--text-primary) 0%, var(--accent) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    
+    .algorithm-display {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 30px;
+      text-align: center;
+    }
+    
+    .algorithm-display h2 {
+      color: var(--accent);
+      font-size: 1.5rem;
+      margin-bottom: 10px;
+    }
+    
+    .back-btn {
+      position: fixed;
+      top: 20px;
+      left: 20px;
+      z-index: 1000;
+    }
+  </style>
+</head>
+<body>
+  <!-- Back Button -->
+  <a href="index.html" class="btn btn-ghost back-btn">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M19 12H5M12 19l-7-7 7-7"/>
+    </svg>
+    Back to Algorithms
+  </a>
+
+  <div class="main-content" style="margin-left: 0;">
+    <div class="content-area">
+      <!-- Upload Header -->
+      <div class="upload-header">
+        <h1>CPU Scheduling Simulator</h1>
+        <p>Configure processes and run the simulation</p>
+      </div>
+
+      <!-- Algorithm Display -->
+      <div class="algorithm-display">
+        <h2 id="selectedAlgorithm">Loading Algorithm...</h2>
+        <p id="algorithmDescription">Please select an algorithm from the main page.</p>
+      </div>
+
+      <!-- Process Input Section -->
+      <section class="process-section">
+        <div class="two-col">
+          <!-- Add Process Form -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">
+                <div class="card-icon">➕</div>
+                Add Process
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="form-grid">
+                <div class="form-group">
+                  <label for="processId">Process ID</label>
+                  <input type="text" id="processId" value="P1" placeholder="P1" maxlength="6" />
+                </div>
+                <div class="form-group">
+                  <label for="arrivalTime">Arrival Time</label>
+                  <input type="number" id="arrivalTime" placeholder="0" min="0" />
+                </div>
+                <div class="form-group">
+                  <label for="burstTime">Burst Time</label>
+                  <input type="number" id="burstTime" placeholder="5" min="1" />
+                </div>
+                <div class="form-group">
+                  <label for="priority">Priority</label>
+                  <input type="number" id="priority" placeholder="1" min="1" />
+                </div>
+              </div>
+
+              <div class="divider"></div>
+
+              <!-- Quantum input (shown for RR algorithms) -->
+              <div class="quantum-row" id="quantumRow" style="display:none;">
+                <label for="quantum">⏱ Time Quantum</label>
+                <input type="number" id="quantum" value="2" min="1" max="100" placeholder="e.g. 2" />
+                <span style="font-size:11px; color:var(--text-muted); font-family:var(--font-mono);">time units</span>
+              </div>
+
+              <div class="btn-group">
+                <button class="btn btn-primary" id="addProcessBtn">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <line x1="12" y1="5" x2="12" y2="19"/>
+                    <line x1="5" y1="12" x2="19" y2="12"/>
+                  </svg>
+                  Add Process
+                </button>
+                <button class="btn btn-success" id="loadSampleBtn">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+                    <path d="M2 17l10 5 10-5"/>
+                    <path d="M2 12l10 5 10-5"/>
+                  </svg>
+                  Load Sample
+                </button>
+                <button class="btn btn-danger" id="clearBtn">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>
+                  </svg>
+                  Clear
+                </button>
+              </div>
+
+              <div style="margin-top:16px; padding:12px; background:var(--accent-dim); border-radius:8px; border:1px solid rgba(0,245,212,0.1);">
+                <p style="font-size:11px; color:var(--text-secondary); font-family:var(--font-mono); line-height:1.7;">
+                  <strong style="color:var(--accent);">Sample Data:</strong><br>
+                  P1: AT=0 BT=5 Pri=2<br>
+                  P2: AT=1 BT=3 Pri=1<br>
+                  P3: AT=2 BT=8 Pri=3<br>
+                  P4: AT=3 BT=6 Pri=2
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Process List -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">
+                <div class="card-icon">📋</div>
+                Process Queue
+              </div>
+              <span class="count-badge" id="processCount">0</span>
+            </div>
+            <div class="card-body" style="padding:0;">
+              <div class="process-table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>PID</th>
+                      <th>Arrival</th>
+                      <th>Burst</th>
+                      <th>Priority</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody id="processTableBody"></tbody>
+                </table>
+                <div id="emptyState" class="empty-state">
+                  <div class="empty-icon">📭</div>
+                  <div class="empty-text">No processes added yet</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Run Simulation Button -->
+        <div style="display:flex; justify-content:center; margin: 30px 0;">
+          <button class="btn btn-primary" id="runBtn" style="padding:14px 36px; font-size:15px; box-shadow: 0 6px 28px rgba(0,245,212,0.35);">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M8 5v14l11-7z"/>
+            </svg>
+            Run Simulation
+          </button>
+        </div>
+      </section>
+
+      <!-- Results Section -->
+      <section id="resultsSection" style="display: none;">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">
+              <div class="card-icon">📊</div>
+              <div class="results-header">
+                <span class="algo-name-display" id="resultAlgoName">FCFS</span>
+                <span class="quantum-tag" id="resultQuantum" style="display:none;">Quantum: 2</span>
+              </div>
+            </div>
+          </div>
+          <div class="card-body">
+            <!-- Aggregate Stats -->
+            <div class="result-stats-grid">
+              <div class="result-stat">
+                <span class="result-stat-value" id="statAvgWT">—</span>
+                <span class="result-stat-label">Avg Waiting Time</span>
+              </div>
+              <div class="result-stat">
+                <span class="result-stat-value" id="statAvgTAT">—</span>
+                <span class="result-stat-label">Avg Turnaround Time</span>
+              </div>
+              <div class="result-stat">
+                <span class="result-stat-value" id="statAvgRT">—</span>
+                <span class="result-stat-label">Avg Response Time</span>
+              </div>
+              <div class="result-stat">
+                <span class="result-stat-value" id="statCPU">—</span>
+                <span class="result-stat-label">CPU Utilization</span>
+              </div>
+              <div class="result-stat">
+                <span class="result-stat-value" id="statThroughput">—</span>
+                <span class="result-stat-label">Throughput (P/unit)</span>
+              </div>
+            </div>
+
+            <!-- Result Table -->
+            <div class="process-table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>PID</th>
+                    <th>Arrival</th>
+                    <th>Burst</th>
+                    <th>Priority</th>
+                    <th>Completion</th>
+                    <th>Waiting</th>
+                    <th>Turnaround</th>
+                    <th>Response</th>
+                  </tr>
+                </thead>
+                <tbody id="resultTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Charts Section -->
+      <section id="chartsSection" style="display: none;">
+        <!-- Gantt Chart -->
+        <div class="card" style="margin-bottom:20px;">
+          <div class="card-header">
+            <div class="card-title">
+              <div class="card-icon">🕐</div>
+              Gantt Chart — CPU Execution Timeline
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="gantt-wrap">
+              <canvas id="ganttCanvas" style="width:100%;"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pie + Bar Charts -->
+        <div class="charts-row">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">
+                <div class="card-icon">🥧</div>
+                CPU Time Distribution
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="chart-container">
+                <canvas id="pieChart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">
+                <div class="card-icon">📊</div>
+                Waiting vs Turnaround Time
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="chart-container">
+                <canvas id="barChart"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer"></div>
+
+  <!-- Hidden Algorithm Info -->
+  <div style="display: none;">
+    <select id="algorithmSelect">
+      <option value="fcfs">First Come First Serve (FCFS)</option>
+      <option value="sjf">Shortest Job First (SJF)</option>
+      <option value="nonPreemptivePriority">Non-Preemptive Priority</option>
+      <option value="roundRobin">Round Robin (RR)</option>
+      <option value="srtf">Shortest Remaining Time First (SRTF)</option>
+      <option value="preemptivePriority">Preemptive Priority</option>
+      <option value="priorityRR">Priority with Round Robin</option>
+    </select>
+  </div>
+
+  <!-- Scripts -->
+  <script src="algorithms.js"></script>
+  <script src="charts.js"></script>
+  <script>
+    // Get algorithm from URL parameter
+    const urlParams = new URLSearchParams(window.location.search);
+    const algorithm = urlParams.get('algorithm') || 'fcfs';
+    
+    // Algorithm info
+    const ALGO_INFO = {
+      fcfs: { name: 'First Come First Serve', type: 'Non-Preemptive', desc: 'Processes are executed in arrival order. Simple but can cause convoy effect.' },
+      sjf: { name: 'Shortest Job First', type: 'Non-Preemptive', desc: 'Selects the process with the smallest burst time. Optimal average waiting time.' },
+      nonPreemptivePriority: { name: 'Non-Preemptive Priority', type: 'Non-Preemptive', desc: 'Executes based on priority (lower number = higher priority). No preemption.' },
+      roundRobin: { name: 'Round Robin', type: 'Preemptive', desc: 'Each process gets a fixed time quantum cyclically. Fair and prevents starvation.' },
+      srtf: { name: 'Shortest Remaining Time First', type: 'Preemptive', desc: 'Preemptive version of SJF. Always runs the process closest to completion.' },
+      preemptivePriority: { name: 'Preemptive Priority', type: 'Preemptive', desc: 'Higher-priority arriving processes preempt the current process immediately.' },
+      priorityRR: { name: 'Priority with Round Robin', type: 'Preemptive', desc: 'Combines priority scheduling with round robin for processes at the same priority level.' }
+    };
+
+    // Set algorithm display
+    document.addEventListener('DOMContentLoaded', () => {
+      const algoInfo = ALGO_INFO[algorithm];
+      document.getElementById('selectedAlgorithm').textContent = algoInfo.name;
+      document.getElementById('algorithmDescription').textContent = algoInfo.desc;
+      document.getElementById('algorithmSelect').value = algorithm;
+      
+      // Show quantum input for RR algorithms
+      if (['roundRobin', 'priorityRR'].includes(algorithm)) {
+        document.getElementById('quantumRow').style.display = 'flex';
+      }
+      
+      // Initialize everything
+      setupUploadPage();
+    });
+
+    function goBack() {
+      console.log('goBack function called');
+      console.log('Navigating to index.html');
+      // Try different methods to bypass file:// restrictions
+      try {
+        window.location.assign('index.html');
+      } catch (e) {
+        console.error('assign failed:', e);
+        try {
+          window.location.replace('index.html');
+        } catch (e2) {
+          console.error('replace failed:', e2);
+          // Last resort - open in same window
+          window.open('index.html', '_self');
+        }
+      }
+    }
+
+    function setupUploadPage() {
+      // Copy all the necessary functions from script.js
+      let processes = [];
+      let lastGantt = null;
+      let lastResult = null;
+      let processCounter = 1;
+
+      const SAMPLE_DATA = [
+        { pid: 'P1', arrivalTime: 0, burstTime: 5, priority: 2 },
+        { pid: 'P2', arrivalTime: 1, burstTime: 3, priority: 1 },
+        { pid: 'P3', arrivalTime: 2, burstTime: 8, priority: 3 },
+        { pid: 'P4', arrivalTime: 3, burstTime: 6, priority: 2 }
+      ];
+
+      // Event listeners
+      document.getElementById('addProcessBtn').addEventListener('click', addProcess);
+      document.getElementById('clearBtn').addEventListener('click', clearData);
+      document.getElementById('loadSampleBtn').addEventListener('click', loadSampleData);
+      document.getElementById('runBtn').addEventListener('click', runSimulation);
+
+      // Validate numeric inputs
+      ['arrivalTime', 'burstTime', 'priority', 'quantum'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('input', () => {
+          if (el.value < 0) el.value = 0;
+        });
+      });
+
+      function addProcess() {
+        const pid = document.getElementById('processId').value.trim() || `P${processCounter}`;
+        const at = parseInt(document.getElementById('arrivalTime').value) || 0;
+        const bt = parseInt(document.getElementById('burstTime').value);
+        const pr = parseInt(document.getElementById('priority').value) || 1;
+
+        if (!bt || bt <= 0) {
+          showToast('⚠ Burst Time must be greater than 0', 'error');
+          return;
+        }
+
+        if (processes.find(p => p.pid === pid)) {
+          showToast(`⚠ Process "${pid}" already exists`, 'error');
+          return;
+        }
+
+        processes.push({ pid, arrivalTime: at, burstTime: bt, priority: pr });
+        processCounter++;
+
+        // Reset form
+        document.getElementById('processId').value = `P${processCounter}`;
+        document.getElementById('arrivalTime').value = '';
+        document.getElementById('burstTime').value = '';
+        document.getElementById('priority').value = '';
+
+        renderProcessTable();
+        showToast(`✓ Process ${pid} added`, 'success');
+      }
+
+      function removeProcess(pid) {
+        processes = processes.filter(p => p.pid !== pid);
+        renderProcessTable();
+        showToast(`Process ${pid} removed`, 'info');
+      }
+
+      function clearData() {
+        processes = [];
+        processCounter = 1;
+        document.getElementById('processId').value = 'P1';
+        renderProcessTable();
+        clearResults();
+        showToast('Data cleared', 'info');
+      }
+
+      function loadSampleData() {
+        processes = SAMPLE_DATA.map(p => ({ ...p }));
+        processCounter = processes.length + 1;
+        renderProcessTable();
+        showToast('✓ Sample data loaded', 'success');
+      }
+
+      function renderProcessTable() {
+        const tbody = document.getElementById('processTableBody');
+        const empty = document.getElementById('emptyState');
+
+        if (processes.length === 0) {
+          tbody.innerHTML = '';
+          if (empty) empty.style.display = 'flex';
+          updateProcessCount(0);
+          return;
+        }
+        if (empty) empty.style.display = 'none';
+
+        tbody.innerHTML = processes.map(p => `
+          <tr class="process-row" data-pid="${p.pid}">
+            <td><span class="pid-badge">${p.pid}</span></td>
+            <td>${p.arrivalTime}</td>
+            <td>${p.burstTime}</td>
+            <td>${p.priority}</td>
+            <td>
+              <button class="icon-btn delete-btn" onclick="removeProcess('${p.pid}')" title="Remove">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>
+                </svg>
+              </button>
+            </td>
+          </tr>
+        `).join('');
+
+        updateProcessCount(processes.length);
+      }
+
+      function updateProcessCount(n) {
+        const el = document.getElementById('processCount');
+        if (el) el.textContent = n;
+      }
+
+      function runSimulation() {
+        console.log('Run simulation clicked');
+        console.log('Processes:', processes);
+        console.log('Algorithm:', algorithm);
+        
+        if (processes.length === 0) {
+          showToast('⚠ Please add at least one process', 'error');
+          return;
+        }
+
+        const algo = document.getElementById('algorithmSelect').value;
+        const quantum = parseInt(document.getElementById('quantum').value) || 2;
+        
+        console.log('Running algorithm:', algo, 'with quantum:', quantum);
+
+        // Show loading
+        const runBtn = document.getElementById('runBtn');
+        runBtn.classList.add('loading');
+        runBtn.textContent = 'Running...';
+
+        setTimeout(() => {
+          try {
+            console.log('Algorithms object:', typeof Algorithms);
+            
+            if (typeof Algorithms === 'undefined') {
+              throw new Error('Algorithms library not loaded');
+            }
+            
+            let output;
+            switch (algo) {
+              case 'fcfs': 
+                console.log('Running FCFS');
+                output = Algorithms.fcfs(processes); 
+                break;
+              case 'sjf': 
+                console.log('Running SJF');
+                output = Algorithms.sjf(processes); 
+                break;
+              case 'nonPreemptivePriority': 
+                console.log('Running Non-Preemptive Priority');
+                output = Algorithms.nonPreemptivePriority(processes); 
+                break;
+              case 'roundRobin': 
+                console.log('Running Round Robin with quantum:', quantum);
+                output = Algorithms.roundRobin(processes, quantum); 
+                break;
+              case 'srtf': 
+                console.log('Running SRTF');
+                output = Algorithms.srtf(processes); 
+                break;
+              case 'preemptivePriority': 
+                console.log('Running Preemptive Priority');
+                output = Algorithms.preemptivePriority(processes); 
+                break;
+              case 'priorityRR': 
+                console.log('Running Priority RR with quantum:', quantum);
+                output = Algorithms.priorityRoundRobin(processes, quantum); 
+                break;
+              default: 
+                console.log('Defaulting to FCFS');
+                output = Algorithms.fcfs(processes);
+            }
+
+            console.log('Simulation output:', output);
+
+            if (!output || !output.result || !output.gantt) {
+              throw new Error('Invalid simulation output');
+            }
+
+            const { result, gantt } = output;
+            const totalTime = gantt.length > 0 ? gantt[gantt.length - 1].end : 1;
+            const stats = Algorithms.calculateStats(result, totalTime);
+
+            console.log('Calculated stats:', stats);
+
+            lastGantt = gantt;
+            lastResult = result;
+
+            displayResults(result, stats, algo, quantum);
+            
+            // Check if Charts is available
+            if (typeof Charts !== 'undefined' && Charts.renderAllCharts) {
+              Charts.renderAllCharts(gantt, result);
+            } else {
+              console.warn('Charts not available, simulation results will show in table only');
+              // Show charts section anyway but with a message
+              document.getElementById('chartsSection').style.display = 'block';
+            }
+
+            // Scroll to results
+            document.getElementById('resultsSection').scrollIntoView({ behavior: 'smooth' });
+            showToast(`✓ Simulation complete — ${ALGO_INFO[algo].name}`, 'success');
+          } catch (err) {
+            console.error('Simulation error:', err);
+            showToast('❌ Simulation error: ' + err.message, 'error');
+          }
+
+          runBtn.classList.remove('loading');
+          runBtn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg> Run Simulation';
+        }, 300);
+      }
+
+      function displayResults(result, stats, algo, quantum) {
+        const section = document.getElementById('resultsSection');
+        section.style.display = 'block';
+
+        // Update algo header
+        document.getElementById('resultAlgoName').textContent = ALGO_INFO[algo].name;
+        if (['roundRobin', 'priorityRR'].includes(algo)) {
+          document.getElementById('resultQuantum').textContent = `Quantum: ${quantum}`;
+          document.getElementById('resultQuantum').style.display = 'inline';
+        } else {
+          document.getElementById('resultQuantum').style.display = 'none';
+        }
+
+        // Stats cards
+        document.getElementById('statAvgWT').textContent = stats.avgWT;
+        document.getElementById('statAvgTAT').textContent = stats.avgTAT;
+        document.getElementById('statAvgRT').textContent = stats.avgRT;
+        document.getElementById('statCPU').textContent = stats.cpuUtilization + '%';
+        document.getElementById('statThroughput').textContent = stats.throughput;
+
+        // Result table
+        const tbody = document.getElementById('resultTableBody');
+        tbody.innerHTML = result.map((p, i) => `
+          <tr style="animation-delay: ${i * 0.05}s" class="result-row">
+            <td><span class="pid-badge" style="background: ${getProcessColor(i)}">${p.pid}</span></td>
+            <td>${p.arrivalTime}</td>
+            <td>${p.burstTime}</td>
+            <td>${p.priority}</td>
+            <td class="highlight">${p.completionTime}</td>
+            <td class="highlight-secondary">${p.waitingTime}</td>
+            <td class="highlight-secondary">${p.turnaroundTime}</td>
+            <td class="highlight-secondary">${p.responseTime}</td>
+          </tr>
+        `).join('');
+
+        // Show charts section
+        document.getElementById('chartsSection').style.display = 'block';
+      }
+
+      function clearResults() {
+        document.getElementById('resultsSection').style.display = 'none';
+        document.getElementById('chartsSection').style.display = 'none';
+        lastGantt = null;
+        lastResult = null;
+      }
+
+      function getProcessColor(index) {
+        const colors = ['#00f5d4', '#f72585', '#7209b7', '#3a86ff', '#fb8500', '#06d6a0', '#ef233c', '#8338ec'];
+        return colors[index % colors.length] + '33';
+      }
+
+      function showToast(message, type = 'info') {
+        const container = document.getElementById('toastContainer');
+        const toast = document.createElement('div');
+        toast.className = `toast toast-${type}`;
+        toast.textContent = message;
+        container.appendChild(toast);
+
+        requestAnimationFrame(() => toast.classList.add('show'));
+        setTimeout(() => {
+          toast.classList.remove('show');
+          setTimeout(() => toast.remove(), 300);
+        }, 3000);
+      }
+
+      // Make removeProcess globally available
+      window.removeProcess = removeProcess;
+
+      // Initial render
+      renderProcessTable();
+    }
+  </script>
+</body>
+</html>
